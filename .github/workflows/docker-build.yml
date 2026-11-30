@@ -171,10 +171,9 @@ jobs:
               require(manifest.get('config', {}).get('digest') == metadata['image_id'])
               sources.append(source)
               expected[arch] = metadata['digest']
+          # The verified native image labels already record the source and revision.
           subprocess.run(['docker', 'buildx', 'imagetools', 'create',
               '--tag', f'{image}:{os.environ["BUILD_TAG"]}',
-              '--annotation', 'index:org.opencontainers.image.source=https://github.com/Elehiggle/tor-socks-proxy',
-              '--annotation', f'index:org.opencontainers.image.revision={revision}',
               '--metadata-file', 'index.json', *sources], check=True, timeout=120)
           digest = json.loads(Path('index.json').read_text())['containerimage.descriptor']['digest']
           require(re.fullmatch(r'sha256:[0-9a-f]{64}', digest))
